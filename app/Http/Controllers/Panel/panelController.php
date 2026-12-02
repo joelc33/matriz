@@ -171,11 +171,12 @@ class panelController extends Controller
                 
               }                                            
                 
-            }else{                
+            }else{
+                $tabType = ($items->da_url === 'seguimiento/ac/dashboard') ? 'iframe' : 'load';
                 $submenu.= "{
             id: '".$items->id_tab_menu."',
             url: '".$items->da_url."',
-            tabType:'load',
+            tabType:'".$tabType."',
             text:'".$items->de_menu."',
             iconCls:'".$items->de_icono."',
             nu_margen:'".$items->nu_margen."',
@@ -267,6 +268,17 @@ class panelController extends Controller
             tabType:'load',
             text:'Reporte Consolidado',
             iconCls:'".$items->de_icono."',
+            nu_margen:'".$items->nu_margen."',
+            qtip : '".$items_lapso->de_lapso."',
+            leaf:true
+          },";
+
+             $submenu.= "{
+            id: 'RepInd".$items_lapso->de_lapso."',
+            url: 'reporte/ac/indicadores/".$items_lapso->id."',
+            tabType:'load',
+            text:'Reporte de Gestión (Indicadores)',
+            iconCls:'icon-excel',
             nu_margen:'".$items->nu_margen."',
             qtip : '".$items_lapso->de_lapso."',
             leaf:true
