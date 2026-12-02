@@ -139,6 +139,11 @@ Route::group(['namespace' => 'Reporte'], function () {
     Route::group(['prefix' => 'jasper'], function () {
         Route::get('prueba', 'jasperController@prueba');
     });
+    //*Modulo de Accion Centralizada Dashboard Seguimiento*/
+    Route::group(['prefix' => 'seguimiento/ac/dashboard'], function () {
+        Route::get('/', 'acdashboardController@index');
+        Route::get('datos', 'acdashboardController@datos');
+    });
     //*Modulo de roles*/
     Route::group(['prefix' => 'reporte'], function () {
         Route::get('libro/lista', 'reporteController@lista');
