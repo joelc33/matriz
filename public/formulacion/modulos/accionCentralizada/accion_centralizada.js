@@ -393,14 +393,14 @@
 			name: 'tx_pr_objetivo',
 			allowBlank: false,
 			height: 60,
-			maxLength: 600
+			maxLength: 1600
                     }, {
 			xtype: 'textarea',
 			fieldLabel: '1.9.4. RESULTADOS PROGRAMADOS',
 			name: 'tx_re_esperado',
 			allowBlank: false,
 			height: 60,
-			maxLength: 600
+			maxLength: 1600
                     }
                 ]
             });
