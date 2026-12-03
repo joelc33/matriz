@@ -12,8 +12,6 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
   <!-- Chart.js -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
-  <!-- SheetJS (xlsx) para carga dinámica opcional de Excel/CSV -->
-  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <!-- Lucide Icons -->
   <script src="https://unpkg.com/lucide@latest"></script>
   <script>
@@ -25,9 +23,18 @@
           },
           colors: {
             navy: {
-              900: '#0F172A',
-              800: '#1E293B',
-              700: '#334155',
+              900: '#000000',
+              800: '#15428B',
+              700: '#1F2937',
+            },
+            ext: {
+              bg: '#DFE8F6',
+              light: '#EDF4FD',
+              panel: '#DDECFE',
+              header: '#C3DAF9',
+              border: '#99BBE8',
+              borderDark: '#8DB2E3',
+              accent: '#A3C7F3',
             },
             royal: {
               600: '#2563EB',
@@ -38,46 +45,72 @@
       }
     }
   </script>
+  <style>
+    .ext-header-bg {
+      background: linear-gradient(180deg, #E8F2FE 0%, #CEE2FC 52%, #B9D3F5 100%);
+    }
+    .ext-subbar-bg {
+      background: linear-gradient(180deg, #F0F6FE 0%, #DCEBFC 100%);
+    }
+    .ext-btn {
+      background: linear-gradient(180deg, #FFFFFF 0%, #E7F0FC 100%);
+      border: 1px solid #8DB2E3;
+      color: #000000;
+    }
+    .ext-btn:hover {
+      background: linear-gradient(180deg, #F4F9FF 0%, #CFE2FA 100%);
+      border-color: #6D95E0;
+    }
+    .ext-btn-primary {
+      background: linear-gradient(180deg, #D3E6FC 0%, #9EC3F2 100%);
+      border: 1px solid #6D95E0;
+      color: #000000;
+    }
+    .ext-btn-primary:hover {
+      background: linear-gradient(180deg, #C2DCFA 0%, #86B3EC 100%);
+      border-color: #4F7DD3;
+    }
+  </style>
 </head>
-<body class="bg-slate-50 text-slate-800 font-sans antialiased selection:bg-blue-600 selection:text-white">
+<body class="bg-[#DFE8F6] text-black font-sans antialiased selection:bg-[#99BBE8] selection:text-black">
 
   <!-- Toast / Notificación flotante -->
   <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
   <!-- Overlay de carga al consultar BD -->
-  <div id="loading-overlay" class="fixed inset-0 z-40 bg-slate-900/40 backdrop-blur-xs hidden items-center justify-center">
-    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl px-6 py-5 flex items-center gap-3.5">
-      <div class="w-5 h-5 border-2 border-blue-600 border-t-transparent rounded-full animate-spin"></div>
+  <div id="loading-overlay" class="fixed inset-0 z-40 bg-[#99BBE8]/40 backdrop-blur-xs hidden items-center justify-center">
+    <div class="bg-white rounded-xl border-2 border-[#99BBE8] shadow-xl px-6 py-5 flex items-center gap-3.5">
+      <div class="w-5 h-5 border-2 border-[#15428B] border-t-transparent rounded-full animate-spin"></div>
       <div>
-        <p class="text-sm font-bold text-navy-900">Consultando Base de Datos...</p>
-        <p class="text-xs text-slate-500">Obteniendo estado de carga de la Matriz de Seguimiento</p>
+        <p class="text-sm font-bold text-black">Consultando Base de Datos...</p>
+        <p class="text-xs text-black/75">Obteniendo estado de carga de la Matriz de Seguimiento</p>
       </div>
     </div>
   </div>
 
-  <!-- Encabezado Institucional -->
-  <header class="bg-navy-900 text-white border-b border-slate-800 shadow-lg sticky top-0 z-30">
-    <div class="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-4">
-      <div class="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-4">
+  <!-- Encabezado Institucional (Estilo ExtJS Celeste con Letras Negras) -->
+  <header class="ext-header-bg text-black border-b-2 border-[#99BBE8] shadow-sm sticky top-0 z-30">
+    <div class="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-3.5">
+      <div class="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-3.5">
         <!-- Título y Subtítulo -->
-        <div class="flex items-start sm:items-center gap-3.5">
-          <div class="p-2.5 bg-blue-600/20 border border-blue-500/30 rounded-xl text-blue-400 shrink-0 mt-0.5 sm:mt-0">
-            <i data-lucide="bar-chart-3" class="w-7 h-7"></i>
+        <div class="flex items-start sm:items-center gap-3">
+          <div class="p-2 bg-white/80 border border-[#8DB2E3] rounded-lg text-black shrink-0 mt-0.5 sm:mt-0 shadow-xs">
+            <i data-lucide="bar-chart-3" class="w-6 h-6 text-[#15428B]"></i>
           </div>
           <div>
             <div class="flex flex-wrap items-center gap-2">
-              <h1 class="text-lg sm:text-xl lg:text-2xl font-bold tracking-tight text-white">
+              <h1 class="text-base sm:text-lg lg:text-xl font-bold tracking-tight text-black">
                 Monitoreo a la Carga de Matriz de Seguimiento
               </h1>
-              <span id="badge-periodo" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-blue-500/20 text-blue-300 border border-blue-400/30">
+              <span id="badge-periodo" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-white/90 text-black border border-[#8DB2E3]">
                 Ejercicio {{ $ejercicioInicial }}
               </span>
             </div>
-            <p class="text-xs sm:text-sm text-slate-400 mt-0.5 flex flex-wrap items-center gap-2">
-              <span>Gobernación del Estado Zulia • Control de Gestión y Seguimiento de Formas 1–5</span>
-              <span class="hidden sm:inline text-slate-600">|</span>
-              <span id="dataset-badge" class="inline-flex items-center gap-1.5 text-emerald-400 font-medium">
-                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            <p class="text-xs sm:text-sm text-black/80 mt-0.5 flex flex-wrap items-center gap-2">
+              <span class="font-medium">Gobernación del Estado Zulia • Control de Gestión y Seguimiento de Formas 1–5</span>
+              <span class="hidden sm:inline text-black/40">|</span>
+              <span id="dataset-badge" class="inline-flex items-center gap-1.5 text-black font-semibold">
+                <span class="w-2 h-2 rounded-full bg-emerald-600 animate-pulse"></span>
                 <span id="dataset-stats-text">Consultando base de datos...</span>
               </span>
             </p>
@@ -85,47 +118,40 @@
         </div>
 
         <!-- Consulta BD por Ejercicio y Periodo + Controles Ejecutivos -->
-        <div class="flex flex-wrap items-center gap-2.5">
+        <div class="flex flex-wrap items-center gap-2">
           <!-- Selector de Ejercicio -->
-          <div class="flex items-center gap-1.5 bg-slate-800/90 border border-slate-700 rounded-xl px-2.5 py-1.5">
-            <i data-lucide="calendar" class="w-4 h-4 text-blue-400 shrink-0"></i>
-            <label for="db-ejercicio" class="text-[11px] font-semibold text-slate-400 uppercase">Ejercicio:</label>
-            <select id="db-ejercicio" class="bg-transparent text-xs sm:text-sm font-bold text-white focus:outline-none cursor-pointer pr-1">
+          <div class="flex items-center gap-1.5 bg-white border border-[#8DB2E3] rounded-lg px-2.5 py-1.5 shadow-xs">
+            <i data-lucide="calendar" class="w-4 h-4 text-[#15428B] shrink-0"></i>
+            <label for="db-ejercicio" class="text-[11px] font-bold text-black uppercase">Ejercicio:</label>
+            <select id="db-ejercicio" class="bg-transparent text-xs sm:text-sm font-bold text-black focus:outline-none cursor-pointer pr-1">
             </select>
           </div>
 
           <!-- Selector de Periodo / Lapso -->
-          <div class="flex items-center gap-1.5 bg-slate-800/90 border border-slate-700 rounded-xl px-2.5 py-1.5">
-            <i data-lucide="clock" class="w-4 h-4 text-emerald-400 shrink-0"></i>
-            <label for="db-lapso" class="text-[11px] font-semibold text-slate-400 uppercase">Periodo:</label>
-            <select id="db-lapso" class="bg-transparent text-xs sm:text-sm font-bold text-white focus:outline-none cursor-pointer pr-1">
+          <div class="flex items-center gap-1.5 bg-white border border-[#8DB2E3] rounded-lg px-2.5 py-1.5 shadow-xs">
+            <i data-lucide="clock" class="w-4 h-4 text-[#15428B] shrink-0"></i>
+            <label for="db-lapso" class="text-[11px] font-bold text-black uppercase">Periodo:</label>
+            <select id="db-lapso" class="bg-transparent text-xs sm:text-sm font-bold text-black focus:outline-none cursor-pointer pr-1">
             </select>
           </div>
 
-          <button id="btn-consultar-bd" type="button" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-blue-600 hover:bg-blue-500 active:bg-blue-700 text-white shadow-sm transition cursor-pointer">
-            <i data-lucide="database" class="w-4 h-4"></i>
+          <button id="btn-consultar-bd" type="button" class="ext-btn-primary inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold shadow-xs transition cursor-pointer">
+            <i data-lucide="database" class="w-4 h-4 text-black"></i>
             <span>Consultar</span>
           </button>
 
-          <!-- Input oculto para subir Excel opcional -->
-          <input type="file" id="excel-file-input" accept=".xlsx,.xls,.csv" class="hidden" />
-          <button id="btn-upload-excel" type="button" title="Cargar archivo Excel/CSV local opcional" class="inline-flex items-center gap-2 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition cursor-pointer">
-            <i data-lucide="file-spreadsheet" class="w-4 h-4 text-blue-400"></i>
-            <span class="hidden md:inline">Cargar Excel</span>
-          </button>
-
-          <button id="btn-export-csv" type="button" class="inline-flex items-center gap-2 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition cursor-pointer">
-            <i data-lucide="download" class="w-4 h-4 text-emerald-400"></i>
+          <button id="btn-export-csv" type="button" class="ext-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold shadow-xs transition cursor-pointer">
+            <i data-lucide="download" class="w-4 h-4 text-emerald-700"></i>
             <span>Exportar CSV</span>
           </button>
 
-          <button id="btn-reset-filters" type="button" class="inline-flex items-center gap-2 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-800/70 hover:bg-rose-950/60 hover:text-rose-300 hover:border-rose-800/60 text-slate-300 border border-slate-700 transition cursor-pointer">
-            <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+          <button id="btn-reset-filters" type="button" class="ext-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold shadow-xs transition cursor-pointer">
+            <i data-lucide="rotate-ccw" class="w-4 h-4 text-black"></i>
             <span class="hidden sm:inline">Limpiar</span>
           </button>
 
-          <a href="{{ $urlSelf }}" target="_blank" title="Abrir Dashboard en pestaña nueva" class="inline-flex items-center justify-center p-2 rounded-xl bg-slate-800/70 hover:bg-slate-700 text-slate-300 hover:text-white border border-slate-700 transition">
-            <i data-lucide="external-link" class="w-4 h-4"></i>
+          <a href="{{ $urlSelf }}" target="_blank" title="Abrir Dashboard en pestaña nueva" class="ext-btn inline-flex items-center justify-center p-1.5 rounded-lg shadow-xs transition">
+            <i data-lucide="external-link" class="w-4 h-4 text-black"></i>
           </a>
         </div>
       </div>
@@ -133,80 +159,81 @@
   </header>
 
   <!-- Contenedor Principal -->
-  <main class="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+  <main class="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-5 space-y-5">
 
     <!-- Panel de Filtros Interactivos en Cascada -->
-    <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100">
+    <section class="bg-white rounded-xl border border-[#99BBE8] shadow-xs overflow-hidden">
+      <div class="ext-subbar-bg px-4 sm:px-5 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#99BBE8]">
         <div class="flex items-center gap-2">
-          <div class="p-1.5 rounded-lg bg-slate-100 text-slate-700">
+          <div class="p-1.5 rounded-md bg-white border border-[#99BBE8] text-black">
             <i data-lucide="sliders-horizontal" class="w-4 h-4"></i>
           </div>
-          <h2 class="text-sm font-bold text-slate-800 uppercase tracking-wider">Filtros Interactivos y Segmentación</h2>
-          <span id="active-filters-count" class="hidden px-2 py-0.5 text-xs font-semibold rounded-full bg-blue-100 text-blue-700">0 activos</span>
+          <h2 class="text-sm font-bold text-black uppercase tracking-wider">Filtros Interactivos y Segmentación</h2>
+          <span id="active-filters-count" class="hidden px-2 py-0.5 text-xs font-bold rounded-full bg-white text-black border border-[#8DB2E3]">0 activos</span>
         </div>
 
         <!-- Píldoras Rápidas de Estatus de Carga (Formas 2 y 3) -->
         <div class="flex flex-wrap items-center gap-2">
-          <span class="text-xs font-medium text-slate-500 mr-1">Estatus Matriz (F2 y F3):</span>
-          <button type="button" data-status-pill="ALL" class="status-pill inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-navy-900 text-white shadow-sm transition cursor-pointer">
+          <span class="text-xs font-semibold text-black mr-1">Estatus Matriz (F2 y F3):</span>
+          <button type="button" data-status-pill="ALL" class="status-pill inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-bold bg-[#99BBE8] text-black border border-[#6D95E0] shadow-xs transition cursor-pointer">
             <span>Todos</span>
-            <span id="pill-count-all" class="px-1.5 py-0.2 rounded-md bg-white/20 text-[11px]">0</span>
+            <span id="pill-count-all" class="px-1.5 py-0.2 rounded bg-white/80 text-black text-[11px]">0</span>
           </button>
-          <button type="button" data-status-pill="CARGADO" class="status-pill inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 transition cursor-pointer">
-            <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+          <button type="button" data-status-pill="CARGADO" class="status-pill inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-semibold bg-white text-black border border-[#99BBE8] hover:bg-[#DDECFE] transition cursor-pointer">
+            <span class="w-2 h-2 rounded-full bg-emerald-600"></span>
             <span>CARGADO</span>
-            <span id="pill-count-cargado" class="px-1.5 py-0.2 rounded-md bg-emerald-200/70 text-emerald-900 text-[11px]">0</span>
+            <span id="pill-count-cargado" class="px-1.5 py-0.2 rounded bg-emerald-100 text-black text-[11px]">0</span>
           </button>
-          <button type="button" data-status-pill="PENDIENTE" class="status-pill inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100 transition cursor-pointer">
-            <span class="w-2 h-2 rounded-full bg-rose-500"></span>
+          <button type="button" data-status-pill="PENDIENTE" class="status-pill inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-semibold bg-white text-black border border-[#99BBE8] hover:bg-[#DDECFE] transition cursor-pointer">
+            <span class="w-2 h-2 rounded-full bg-rose-600"></span>
             <span>PENDIENTE</span>
-            <span id="pill-count-pendiente" class="px-1.5 py-0.2 rounded-md bg-amber-200/80 text-amber-950 text-[11px]">0</span>
+            <span id="pill-count-pendiente" class="px-1.5 py-0.2 rounded bg-rose-100 text-black text-[11px]">0</span>
           </button>
         </div>
       </div>
 
       <!-- Grid de Selectores en Cascada -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-6 gap-3.5 pt-4">
+      <div class="p-4 sm:p-5">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-6 gap-3.5">
         <!-- Área Estratégica -->
         <div>
-          <label for="filter-area" class="block text-xs font-semibold text-slate-600 mb-1">Área Estratégica</label>
-          <select id="filter-area" class="w-full rounded-xl border border-slate-300 bg-slate-50/70 px-3 py-2 text-xs sm:text-sm text-slate-800 focus:border-blue-600 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-600/20 transition">
+          <label for="filter-area" class="block text-xs font-bold text-black mb-1">Área Estratégica</label>
+          <select id="filter-area" class="w-full rounded-lg border border-[#99BBE8] bg-[#F5F9FF] px-3 py-1.5 text-xs sm:text-sm text-black focus:border-[#15428B] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#99BBE8]/60 transition">
             <option value="">Todas las Áreas</option>
           </select>
         </div>
 
         <!-- Ámbito -->
         <div>
-          <label for="filter-ambito" class="block text-xs font-semibold text-slate-600 mb-1">Ámbito</label>
-          <select id="filter-ambito" class="w-full rounded-xl border border-slate-300 bg-slate-50/70 px-3 py-2 text-xs sm:text-sm text-slate-800 focus:border-blue-600 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-600/20 transition">
+          <label for="filter-ambito" class="block text-xs font-bold text-black mb-1">Ámbito</label>
+          <select id="filter-ambito" class="w-full rounded-lg border border-[#99BBE8] bg-[#F5F9FF] px-3 py-1.5 text-xs sm:text-sm text-black focus:border-[#15428B] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#99BBE8]/60 transition">
             <option value="">Todos los Ámbitos</option>
           </select>
         </div>
 
         <!-- Tipo -->
         <div>
-          <label for="filter-tipo" class="block text-xs font-semibold text-slate-600 mb-1">Tipo Institucional</label>
-          <select id="filter-tipo" class="w-full rounded-xl border border-slate-300 bg-slate-50/70 px-3 py-2 text-xs sm:text-sm text-slate-800 focus:border-blue-600 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-600/20 transition">
+          <label for="filter-tipo" class="block text-xs font-bold text-black mb-1">Tipo Institucional</label>
+          <select id="filter-tipo" class="w-full rounded-lg border border-[#99BBE8] bg-[#F5F9FF] px-3 py-1.5 text-xs sm:text-sm text-black focus:border-[#15428B] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#99BBE8]/60 transition">
             <option value="">Todos (Órganos y Entes)</option>
           </select>
         </div>
 
         <!-- Sector -->
         <div>
-          <label for="filter-sector" class="block text-xs font-semibold text-slate-600 mb-1">Sector Presupuestario</label>
-          <select id="filter-sector" class="w-full rounded-xl border border-slate-300 bg-slate-50/70 px-3 py-2 text-xs sm:text-sm text-slate-800 focus:border-blue-600 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-600/20 transition">
+          <label for="filter-sector" class="block text-xs font-bold text-black mb-1">Sector Presupuestario</label>
+          <select id="filter-sector" class="w-full rounded-lg border border-[#99BBE8] bg-[#F5F9FF] px-3 py-1.5 text-xs sm:text-sm text-black focus:border-[#15428B] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#99BBE8]/60 transition">
             <option value="">Todos los Sectores</option>
           </select>
         </div>
 
         <!-- Unidad Ejecutora (Buscador + Datalist / Selector) -->
         <div class="sm:col-span-2 lg:col-span-2">
-          <label for="filter-unidad-input" class="block text-xs font-semibold text-slate-600 mb-1">Unidad Ejecutora (Búsqueda o Selección)</label>
+          <label for="filter-unidad-input" class="block text-xs font-bold text-black mb-1">Unidad Ejecutora (Búsqueda o Selección)</label>
           <div class="relative">
-            <input id="filter-unidad-input" list="unidades-datalist" type="text" placeholder="Escriba código o nombre de Unidad Ejecutora..." class="w-full rounded-xl border border-slate-300 bg-slate-50/70 pl-9 pr-8 py-2 text-xs sm:text-sm text-slate-800 focus:border-blue-600 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-600/20 transition" />
-            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-2.5"></i>
-            <button id="clear-unidad-btn" type="button" title="Limpiar Unidad" class="hidden absolute right-2.5 top-2 text-slate-400 hover:text-slate-700 cursor-pointer">
+            <input id="filter-unidad-input" list="unidades-datalist" type="text" placeholder="Escriba código o nombre de Unidad Ejecutora..." class="w-full rounded-lg border border-[#99BBE8] bg-[#F5F9FF] pl-9 pr-8 py-1.5 text-xs sm:text-sm text-black placeholder:text-black/45 focus:border-[#15428B] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#99BBE8]/60 transition" />
+            <i data-lucide="search" class="w-4 h-4 text-black/60 absolute left-3 top-2"></i>
+            <button id="clear-unidad-btn" type="button" title="Limpiar Unidad" class="hidden absolute right-2.5 top-2 text-black/60 hover:text-black cursor-pointer">
               <i data-lucide="x" class="w-4 h-4"></i>
             </button>
             <datalist id="unidades-datalist"></datalist>
@@ -215,130 +242,131 @@
       </div>
 
       <!-- Filtro por Validación Específica de Formas 1 a 5 -->
-      <div class="mt-3.5 pt-3.5 border-t border-slate-100 flex flex-col md:flex-row md:items-center gap-3">
-        <span class="text-xs font-semibold text-slate-600 shrink-0 flex items-center gap-1.5">
-          <i data-lucide="check-square" class="w-3.5 h-3.5 text-blue-600"></i>
+      <div class="mt-3.5 pt-3.5 border-t border-[#DFE8F6] flex flex-col md:flex-row md:items-center gap-3">
+        <span class="text-xs font-bold text-black shrink-0 flex items-center gap-1.5">
+          <i data-lucide="check-square" class="w-3.5 h-3.5 text-[#15428B]"></i>
           Validación por Forma:
         </span>
         <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5 w-full">
-          <select id="filter-f1" class="rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs text-slate-700 focus:border-blue-600 focus:outline-none">
+          <select id="filter-f1" class="rounded-lg border border-[#99BBE8] bg-[#F5F9FF] px-2.5 py-1.5 text-xs text-black focus:border-[#15428B] focus:outline-none">
             <option value="">Forma 1: Todas</option>
             <option value="CARGADO">Forma 1: CARGADO</option>
             <option value="PENDIENTE">Forma 1: PENDIENTE</option>
           </select>
-          <select id="filter-f2" class="rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs text-slate-700 focus:border-blue-600 focus:outline-none">
+          <select id="filter-f2" class="rounded-lg border border-[#99BBE8] bg-[#F5F9FF] px-2.5 py-1.5 text-xs text-black focus:border-[#15428B] focus:outline-none">
             <option value="">Forma 2: Todas</option>
             <option value="CARGADO">Forma 2: CARGADO</option>
             <option value="PENDIENTE">Forma 2: PENDIENTE</option>
           </select>
-          <select id="filter-f3" class="rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs text-slate-700 focus:border-blue-600 focus:outline-none">
+          <select id="filter-f3" class="rounded-lg border border-[#99BBE8] bg-[#F5F9FF] px-2.5 py-1.5 text-xs text-black focus:border-[#15428B] focus:outline-none">
             <option value="">Forma 3: Todas</option>
             <option value="CARGADO">Forma 3: CARGADO</option>
             <option value="PENDIENTE">Forma 3: PENDIENTE</option>
           </select>
-          <select id="filter-f4" class="rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs text-slate-700 focus:border-blue-600 focus:outline-none">
+          <select id="filter-f4" class="rounded-lg border border-[#99BBE8] bg-[#F5F9FF] px-2.5 py-1.5 text-xs text-black focus:border-[#15428B] focus:outline-none">
             <option value="">Forma 4: Todas</option>
             <option value="CARGADO">Forma 4: CARGADO</option>
             <option value="PENDIENTE">Forma 4: PENDIENTE</option>
           </select>
-          <select id="filter-f5" class="col-span-2 sm:col-span-1 rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs text-slate-700 focus:border-blue-600 focus:outline-none">
+          <select id="filter-f5" class="col-span-2 sm:col-span-1 rounded-lg border border-[#99BBE8] bg-[#F5F9FF] px-2.5 py-1.5 text-xs text-black focus:border-[#15428B] focus:outline-none">
             <option value="">Forma 5: Todas</option>
             <option value="CARGADO">Forma 5: CARGADO</option>
             <option value="PENDIENTE">Forma 5: PENDIENTE</option>
           </select>
         </div>
       </div>
+      </div>
     </section>
 
     <!-- Tarjetas KPI Resumen (Recalculadas Dinámicamente) -->
     <section class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
       <!-- KPI 1: Avance General Matriz -->
-      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm hover:shadow-md transition">
+      <div class="bg-white rounded-xl border border-[#99BBE8] p-4 sm:p-5 shadow-xs hover:shadow-md transition">
         <div class="flex items-start justify-between">
           <div>
-            <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Avance General Matriz (F2 y F3)</p>
+            <p class="text-xs font-bold uppercase tracking-wider text-black/75">Avance General Matriz (F2 y F3)</p>
             <div class="mt-2 flex items-baseline gap-2">
-              <span id="kpi-matriz-pct" class="text-3xl font-extrabold text-navy-900">0.00%</span>
-              <span id="kpi-matriz-avg" class="text-xs font-medium text-slate-500">(Prom: 0.0%)</span>
+              <span id="kpi-matriz-pct" class="text-3xl font-extrabold text-black">0.00%</span>
+              <span id="kpi-matriz-avg" class="text-xs font-semibold text-black/70">(Prom: 0.0%)</span>
             </div>
           </div>
-          <div class="p-2.5 rounded-xl bg-blue-50 text-blue-600">
+          <div class="p-2.5 rounded-lg bg-[#DDECFE] border border-[#99BBE8] text-black">
             <i data-lucide="pie-chart" class="w-5 h-5"></i>
           </div>
         </div>
-        <div class="mt-3 w-full bg-slate-100 rounded-full h-2.5 overflow-hidden">
-          <div id="kpi-matriz-bar" class="bg-blue-600 h-2.5 rounded-full transition-all duration-500" style="width: 0%"></div>
+        <div class="mt-3 w-full bg-[#DFE8F6] rounded-full h-2.5 overflow-hidden">
+          <div id="kpi-matriz-bar" class="bg-[#2563EB] h-2.5 rounded-full transition-all duration-500" style="width: 0%"></div>
         </div>
-        <p id="kpi-matriz-sub" class="mt-2.5 text-xs text-slate-600 font-medium">
+        <p id="kpi-matriz-sub" class="mt-2.5 text-xs text-black font-semibold">
           0 de 0 Acciones Centralizadas Cargadas
         </p>
       </div>
 
       <!-- KPI 2: Forma 2 (Actividades) -->
-      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm hover:shadow-md transition">
+      <div class="bg-white rounded-xl border border-[#99BBE8] p-4 sm:p-5 shadow-xs hover:shadow-md transition">
         <div class="flex items-start justify-between">
           <div>
-            <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Forma 2 • Actividades</p>
+            <p class="text-xs font-bold uppercase tracking-wider text-black/75">Forma 2 • Actividades</p>
             <div class="mt-2 flex items-baseline gap-2">
-              <span id="kpi-f2-loaded" class="text-3xl font-extrabold text-emerald-600">0</span>
-              <span id="kpi-f2-total" class="text-sm font-semibold text-slate-400">/ 0</span>
+              <span id="kpi-f2-loaded" class="text-3xl font-extrabold text-black">0</span>
+              <span id="kpi-f2-total" class="text-sm font-bold text-black/60">/ 0</span>
             </div>
           </div>
-          <div class="p-2.5 rounded-xl bg-emerald-50 text-emerald-600">
+          <div class="p-2.5 rounded-lg bg-[#DDECFE] border border-[#99BBE8] text-black">
             <i data-lucide="layers" class="w-5 h-5"></i>
           </div>
         </div>
         <div class="mt-3 flex items-center justify-between text-xs">
-          <span id="kpi-f2-pct" class="font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md">0.00% avance</span>
-          <span id="kpi-f2-pending" class="font-semibold text-rose-600">0 por cargar</span>
+          <span id="kpi-f2-pct" class="font-bold text-black bg-[#DDECFE] border border-[#99BBE8] px-2 py-0.5 rounded">0.00% avance</span>
+          <span id="kpi-f2-pending" class="font-bold text-rose-700">0 por cargar</span>
         </div>
-        <div class="mt-2 w-full bg-slate-100 rounded-full h-1.5 overflow-hidden">
-          <div id="kpi-f2-bar" class="bg-emerald-500 h-1.5 rounded-full transition-all duration-500" style="width: 0%"></div>
+        <div class="mt-2 w-full bg-[#DFE8F6] rounded-full h-1.5 overflow-hidden">
+          <div id="kpi-f2-bar" class="bg-emerald-600 h-1.5 rounded-full transition-all duration-500" style="width: 0%"></div>
         </div>
       </div>
 
       <!-- KPI 3: Forma 3 (Actividades) -->
-      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm hover:shadow-md transition">
+      <div class="bg-white rounded-xl border border-[#99BBE8] p-4 sm:p-5 shadow-xs hover:shadow-md transition">
         <div class="flex items-start justify-between">
           <div>
-            <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Forma 3 • Actividades</p>
+            <p class="text-xs font-bold uppercase tracking-wider text-black/75">Forma 3 • Actividades</p>
             <div class="mt-2 flex items-baseline gap-2">
-              <span id="kpi-f3-loaded" class="text-3xl font-extrabold text-emerald-600">0</span>
-              <span id="kpi-f3-total" class="text-sm font-semibold text-slate-400">/ 0</span>
+              <span id="kpi-f3-loaded" class="text-3xl font-extrabold text-black">0</span>
+              <span id="kpi-f3-total" class="text-sm font-bold text-black/60">/ 0</span>
             </div>
           </div>
-          <div class="p-2.5 rounded-xl bg-indigo-50 text-indigo-600">
+          <div class="p-2.5 rounded-lg bg-[#DDECFE] border border-[#99BBE8] text-black">
             <i data-lucide="list-checks" class="w-5 h-5"></i>
           </div>
         </div>
         <div class="mt-3 flex items-center justify-between text-xs">
-          <span id="kpi-f3-pct" class="font-bold text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded-md">0.00% avance</span>
-          <span id="kpi-f3-pending" class="font-semibold text-rose-600">0 por cargar</span>
+          <span id="kpi-f3-pct" class="font-bold text-black bg-[#DDECFE] border border-[#99BBE8] px-2 py-0.5 rounded">0.00% avance</span>
+          <span id="kpi-f3-pending" class="font-bold text-rose-700">0 por cargar</span>
         </div>
-        <div class="mt-2 w-full bg-slate-100 rounded-full h-1.5 overflow-hidden">
-          <div id="kpi-f3-bar" class="bg-indigo-500 h-1.5 rounded-full transition-all duration-500" style="width: 0%"></div>
+        <div class="mt-2 w-full bg-[#DFE8F6] rounded-full h-1.5 overflow-hidden">
+          <div id="kpi-f3-bar" class="bg-[#2563EB] h-1.5 rounded-full transition-all duration-500" style="width: 0%"></div>
         </div>
       </div>
 
       <!-- KPI 4: Unidades Ejecutoras al 100% vs Rezagadas -->
-      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm hover:shadow-md transition">
+      <div class="bg-white rounded-xl border border-[#99BBE8] p-4 sm:p-5 shadow-xs hover:shadow-md transition">
         <div class="flex items-start justify-between">
           <div>
-            <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Unidades Ejecutoras</p>
+            <p class="text-xs font-bold uppercase tracking-wider text-black/75">Unidades Ejecutoras</p>
             <div class="mt-2 flex items-baseline gap-2">
-              <span id="kpi-ue-complete" class="text-3xl font-extrabold text-navy-900">0</span>
-              <span class="text-xs font-semibold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full">al 100%</span>
+              <span id="kpi-ue-complete" class="text-3xl font-extrabold text-black">0</span>
+              <span class="text-xs font-bold text-black bg-[#DDECFE] border border-[#99BBE8] px-2 py-0.5 rounded-full">al 100%</span>
             </div>
           </div>
-          <div class="p-2.5 rounded-xl bg-amber-50 text-amber-600">
+          <div class="p-2.5 rounded-lg bg-[#DDECFE] border border-[#99BBE8] text-black">
             <i data-lucide="building-2" class="w-5 h-5"></i>
           </div>
         </div>
         <div class="mt-3 flex items-center justify-between text-xs">
-          <span id="kpi-ue-total" class="text-slate-500 font-medium">De 0 unidades evaluadas</span>
-          <span id="kpi-ue-lagging" class="font-bold text-rose-600 bg-rose-50 px-2 py-0.5 rounded-md">0 rezagadas</span>
+          <span id="kpi-ue-total" class="text-black font-medium">De 0 unidades evaluadas</span>
+          <span id="kpi-ue-lagging" class="font-bold text-rose-700 bg-rose-50 border border-rose-200 px-2 py-0.5 rounded">0 rezagadas</span>
         </div>
-        <p id="kpi-ue-lagging-names" class="mt-2 text-[11px] text-slate-500 truncate" title="">
+        <p id="kpi-ue-lagging-names" class="mt-2 text-[11px] text-black/75 truncate" title="">
           Sin unidades rezagadas
         </p>
       </div>
@@ -347,97 +375,95 @@
     <!-- Visualizaciones Interactivas y Spotlight de Alertas -->
     <section class="grid grid-cols-1 lg:grid-cols-12 gap-5">
       <!-- Gráfico 1: Cumplimiento por Área Estratégica (Click para filtrar) -->
-      <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+      <div class="lg:col-span-7 bg-white rounded-xl border border-[#99BBE8] shadow-xs flex flex-col overflow-hidden">
+        <div class="ext-subbar-bg px-4 sm:px-5 py-3 border-b border-[#99BBE8] flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
-            <h3 class="text-base font-bold text-navy-900">Cumplimiento por Área Estratégica</h3>
-            <p class="text-xs text-slate-500">Acciones Cargadas vs. Pendientes (Haga clic en una barra para filtrar)</p>
+            <h3 class="text-sm sm:text-base font-bold text-black">Cumplimiento por Área Estratégica</h3>
+            <p class="text-xs text-black/70">Acciones Cargadas vs. Pendientes (Haga clic en una barra para filtrar)</p>
           </div>
-          <span class="inline-flex items-center gap-1 text-[11px] font-medium text-blue-600 bg-blue-50 px-2.5 py-1 rounded-lg self-start">
-            <i data-lucide="mouse-pointer-click" class="w-3.5 h-3.5"></i>
+          <span class="inline-flex items-center gap-1 text-[11px] font-bold text-black bg-white border border-[#8DB2E3] px-2.5 py-1 rounded-lg self-start">
+            <i data-lucide="mouse-pointer-click" class="w-3.5 h-3.5 text-[#15428B]"></i>
             Filtro cruzado activo
           </span>
         </div>
-        <div class="relative flex-1 min-h-[270px] w-full">
+        <div class="p-4 sm:p-5 relative flex-1 min-h-[270px] w-full">
           <canvas id="chart-area-estrategica"></canvas>
         </div>
       </div>
 
       <!-- Spotlight: Alertas Prioritarias / Unidades con Carga Pendiente -->
-      <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col">
-        <div class="flex items-center justify-between gap-2 mb-3">
+      <div class="lg:col-span-5 bg-white rounded-xl border border-[#99BBE8] shadow-xs flex flex-col overflow-hidden">
+        <div class="ext-subbar-bg px-4 sm:px-5 py-3 border-b border-[#99BBE8] flex items-center justify-between gap-2">
           <div class="flex items-center gap-2">
-            <div class="p-2 rounded-xl bg-rose-50 text-rose-600">
-              <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+            <div class="p-1.5 rounded-lg bg-white border border-[#99BBE8] text-rose-700">
+              <i data-lucide="alert-triangle" class="w-4 h-4"></i>
             </div>
             <div>
-              <h3 class="text-base font-bold text-navy-900">Alertas Prioritarias</h3>
-              <p class="text-xs text-slate-500">Unidades con actividades pendientes por cargar</p>
+              <h3 class="text-sm sm:text-base font-bold text-black">Alertas Prioritarias</h3>
+              <p class="text-xs text-black/70">Unidades con actividades pendientes por cargar</p>
             </div>
           </div>
-          <span id="alerts-badge" class="px-2.5 py-1 rounded-full text-xs font-bold bg-rose-100 text-rose-700">0</span>
+          <span id="alerts-badge" class="px-2.5 py-1 rounded-full text-xs font-bold bg-white text-black border border-[#8DB2E3]">0</span>
         </div>
 
-        <div id="priority-alerts-list" class="flex-1 overflow-y-auto max-h-[280px] space-y-2.5 pr-1">
+        <div id="priority-alerts-list" class="p-4 flex-1 overflow-y-auto max-h-[290px] space-y-2.5">
           <!-- Renderizado dinámicamente -->
         </div>
       </div>
 
       <!-- Gráfico 2: Estado de Validación por Forma (Formas 1 a 5) -->
-      <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
-          <div>
-            <h3 class="text-base font-bold text-navy-900">Estado de Validación por Forma (Formas 1 a 5)</h3>
-            <p class="text-xs text-slate-500">Comparativa de Acciones Centralizadas con estatus CARGADO vs. PENDIENTE por instrumento</p>
-          </div>
+      <div class="lg:col-span-7 bg-white rounded-xl border border-[#99BBE8] shadow-xs flex flex-col overflow-hidden">
+        <div class="ext-subbar-bg px-4 sm:px-5 py-3 border-b border-[#99BBE8]">
+          <h3 class="text-sm sm:text-base font-bold text-black">Estado de Validación por Forma (Formas 1 a 5)</h3>
+          <p class="text-xs text-black/70">Comparativa de Acciones Centralizadas con estatus CARGADO vs. PENDIENTE por instrumento</p>
         </div>
-        <div class="relative flex-1 min-h-[250px] w-full">
+        <div class="p-4 sm:p-5 relative flex-1 min-h-[250px] w-full">
           <canvas id="chart-formas-validacion"></canvas>
         </div>
       </div>
 
       <!-- Gráfico 3: Distribución por Tipo / Ámbito (Toggleable) -->
-      <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col">
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+      <div class="lg:col-span-5 bg-white rounded-xl border border-[#99BBE8] shadow-xs flex flex-col overflow-hidden">
+        <div class="ext-subbar-bg px-4 sm:px-5 py-3 border-b border-[#99BBE8] flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h3 id="chart-dist-title" class="text-base font-bold text-navy-900">Distribución por Tipo Institucional</h3>
-            <p id="chart-dist-sub" class="text-xs text-slate-500">Actividades cargadas vs. pendientes</p>
+            <h3 id="chart-dist-title" class="text-sm sm:text-base font-bold text-black">Distribución por Tipo Institucional</h3>
+            <p id="chart-dist-sub" class="text-xs text-black/70">Actividades cargadas vs. pendientes</p>
           </div>
-          <div class="inline-flex rounded-xl bg-slate-100 p-1">
-            <button type="button" id="toggle-dist-tipo" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-white text-navy-900 shadow-sm transition cursor-pointer">
+          <div class="inline-flex rounded-lg bg-white border border-[#99BBE8] p-0.5">
+            <button type="button" id="toggle-dist-tipo" class="px-2.5 py-1 rounded-md text-xs font-bold bg-[#C3DAF9] text-black shadow-xs transition cursor-pointer">
               Por Tipo
             </button>
-            <button type="button" id="toggle-dist-ambito" class="px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:text-navy-900 transition cursor-pointer">
+            <button type="button" id="toggle-dist-ambito" class="px-2.5 py-1 rounded-md text-xs font-semibold text-black/75 hover:bg-[#EDF4FD] transition cursor-pointer">
               Por Ámbito
             </button>
           </div>
         </div>
-        <div class="relative flex-1 min-h-[250px] w-full">
+        <div class="p-4 sm:p-5 relative flex-1 min-h-[250px] w-full">
           <canvas id="chart-distribucion"></canvas>
         </div>
       </div>
     </section>
 
     <!-- Tabla Detallada Interactiva -->
-    <section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-      <div class="p-4 sm:p-5 border-b border-slate-200 flex flex-col md:flex-row md:items-center justify-between gap-4">
+    <section class="bg-white rounded-xl border border-[#99BBE8] shadow-xs overflow-hidden">
+      <div class="ext-subbar-bg p-4 sm:p-5 border-b border-[#99BBE8] flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <div class="flex items-center gap-2">
-            <h3 class="text-base sm:text-lg font-bold text-navy-900">Detalle Consolidado por Acción Centralizada</h3>
-            <span id="table-count-badge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-100 text-slate-700">0 registros</span>
+            <h3 class="text-sm sm:text-base font-bold text-black">Detalle Consolidado por Acción Centralizada</h3>
+            <span id="table-count-badge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-white text-black border border-[#8DB2E3]">0 registros</span>
           </div>
-          <p class="text-xs text-slate-500 mt-0.5">Haga clic en cualquier fila para inspeccionar el desglose completo de los 23 campos de la matriz</p>
+          <p class="text-xs text-black/70 mt-0.5">Haga clic en cualquier fila para inspeccionar el desglose completo de los 23 campos de la matriz</p>
         </div>
 
         <div class="flex flex-wrap items-center gap-3">
           <!-- Buscador rápido en tabla -->
           <div class="relative w-full sm:w-64">
-            <input id="table-search-input" type="text" placeholder="Buscar código AC, unidad, ámbito..." class="w-full rounded-xl border border-slate-300 bg-slate-50 pl-9 pr-3 py-2 text-xs sm:text-sm focus:border-blue-600 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-600/20" />
-            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-2.5"></i>
+            <input id="table-search-input" type="text" placeholder="Buscar código AC, unidad, ámbito..." class="w-full rounded-lg border border-[#8DB2E3] bg-white pl-9 pr-3 py-1.5 text-xs sm:text-sm text-black placeholder:text-black/45 focus:border-[#15428B] focus:outline-none focus:ring-2 focus:ring-[#99BBE8]/60" />
+            <i data-lucide="search" class="w-4 h-4 text-black/60 absolute left-3 top-2"></i>
           </div>
 
           <!-- Selector de filas por página -->
-          <select id="page-size-select" class="rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-xs sm:text-sm text-slate-700 focus:border-blue-600 focus:outline-none">
+          <select id="page-size-select" class="rounded-lg border border-[#8DB2E3] bg-white px-3 py-1.5 text-xs sm:text-sm text-black font-medium focus:border-[#15428B] focus:outline-none">
             <option value="15">15 por pág.</option>
             <option value="30">30 por pág.</option>
             <option value="50">50 por pág.</option>
@@ -450,46 +476,46 @@
       <div class="overflow-x-auto">
         <table class="w-full text-left border-collapse">
           <thead>
-            <tr class="bg-slate-50/90 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-600">
-              <th class="py-3.5 px-4 cursor-pointer hover:text-blue-600 select-none" data-sort="Unidad Ejecutora">
+            <tr class="bg-[#EDF4FD] border-b border-[#99BBE8] text-[11px] font-bold uppercase tracking-wider text-black">
+              <th class="py-3 px-4 cursor-pointer hover:bg-[#DDECFE] select-none" data-sort="Unidad Ejecutora">
                 <div class="flex items-center gap-1">Unidad Ejecutora <i data-lucide="arrow-up-down" class="w-3 h-3"></i></div>
               </th>
-              <th class="py-3.5 px-3 cursor-pointer hover:text-blue-600 select-none" data-sort="Accion Centralizada">
+              <th class="py-3 px-3 cursor-pointer hover:bg-[#DDECFE] select-none" data-sort="Accion Centralizada">
                 <div class="flex items-center gap-1">Acción Centralizada <i data-lucide="arrow-up-down" class="w-3 h-3"></i></div>
               </th>
-              <th class="py-3.5 px-3 cursor-pointer hover:text-blue-600 select-none" data-sort="Area Estrategica">
+              <th class="py-3 px-3 cursor-pointer hover:bg-[#DDECFE] select-none" data-sort="Area Estrategica">
                 <div class="flex items-center gap-1">Área Estratégica <i data-lucide="arrow-up-down" class="w-3 h-3"></i></div>
               </th>
-              <th class="py-3.5 px-3 cursor-pointer hover:text-blue-600 select-none" data-sort="Tipo">
+              <th class="py-3 px-3 cursor-pointer hover:bg-[#DDECFE] select-none" data-sort="Tipo">
                 <div class="flex items-center gap-1">Tipo / Sec. <i data-lucide="arrow-up-down" class="w-3 h-3"></i></div>
               </th>
-              <th class="py-3.5 px-3 text-center cursor-pointer hover:text-blue-600 select-none" data-sort="Porcentaje de Carga de Forma 2">
+              <th class="py-3 px-3 text-center cursor-pointer hover:bg-[#DDECFE] select-none" data-sort="Porcentaje de Carga de Forma 2">
                 <div class="flex items-center justify-center gap-1">Forma 2 <i data-lucide="arrow-up-down" class="w-3 h-3"></i></div>
               </th>
-              <th class="py-3.5 px-3 text-center cursor-pointer hover:text-blue-600 select-none" data-sort="Porcentaje de Carga de Forma 3">
+              <th class="py-3 px-3 text-center cursor-pointer hover:bg-[#DDECFE] select-none" data-sort="Porcentaje de Carga de Forma 3">
                 <div class="flex items-center justify-center gap-1">Forma 3 <i data-lucide="arrow-up-down" class="w-3 h-3"></i></div>
               </th>
-              <th class="py-3.5 px-3 text-center">Validación F1–F5</th>
-              <th class="py-3.5 px-4 text-right cursor-pointer hover:text-blue-600 select-none" data-sort="Estatus de Carga(Formas 2 y 3)">
+              <th class="py-3 px-3 text-center">Validación F1–F5</th>
+              <th class="py-3 px-4 text-right cursor-pointer hover:bg-[#DDECFE] select-none" data-sort="Estatus de Carga(Formas 2 y 3)">
                 <div class="flex items-center justify-end gap-1">Estatus Matriz <i data-lucide="arrow-up-down" class="w-3 h-3"></i></div>
               </th>
             </tr>
           </thead>
-          <tbody id="data-table-body" class="divide-y divide-slate-100 text-xs sm:text-sm">
+          <tbody id="data-table-body" class="divide-y divide-[#DFE8F6] text-xs sm:text-sm text-black">
             <!-- Filas generadas por JS -->
           </tbody>
         </table>
       </div>
 
       <!-- Paginación -->
-      <div class="px-4 sm:px-5 py-3.5 bg-slate-50/70 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-3">
-        <p id="pagination-info" class="text-xs text-slate-600">Mostrando 0 a 0 de 0 registros</p>
+      <div class="px-4 sm:px-5 py-3 bg-[#DFE8F6]/70 border-t border-[#99BBE8] flex flex-col sm:flex-row items-center justify-between gap-3">
+        <p id="pagination-info" class="text-xs font-medium text-black">Mostrando 0 a 0 de 0 registros</p>
         <div class="flex items-center gap-1.5">
-          <button id="btn-prev-page" type="button" class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer">
+          <button id="btn-prev-page" type="button" class="ext-btn px-3 py-1 rounded-lg text-xs font-semibold disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer">
             Anterior
           </button>
-          <span id="page-indicator" class="px-3 py-1.5 text-xs font-semibold text-slate-700">Página 1 de 1</span>
-          <button id="btn-next-page" type="button" class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer">
+          <span id="page-indicator" class="px-3 py-1 text-xs font-bold text-black">Página 1 de 1</span>
+          <button id="btn-next-page" type="button" class="ext-btn px-3 py-1 rounded-lg text-xs font-semibold disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer">
             Siguiente
           </button>
         </div>
@@ -499,32 +525,32 @@
 
   <!-- Modal / Drawer de Inspección Detallada de Fila -->
   <div id="detail-modal" class="fixed inset-0 z-50 hidden" aria-labelledby="modal-title" role="dialog" aria-modal="true">
-    <div id="modal-backdrop" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs transition-opacity"></div>
+    <div id="modal-backdrop" class="fixed inset-0 bg-slate-900/45 backdrop-blur-xs transition-opacity"></div>
 
     <div class="fixed inset-y-0 right-0 max-w-full flex pl-10">
-      <div class="w-screen max-w-2xl bg-white shadow-2xl border-l border-slate-200 flex flex-col h-full">
-        <div class="px-6 py-5 bg-navy-900 text-white flex items-start justify-between gap-4">
+      <div class="w-screen max-w-2xl bg-white shadow-2xl border-l-2 border-[#99BBE8] flex flex-col h-full">
+        <div class="ext-header-bg px-6 py-4 text-black border-b-2 border-[#99BBE8] flex items-start justify-between gap-4">
           <div>
             <div class="flex items-center gap-2">
-              <span id="modal-ac-code" class="px-2.5 py-0.5 rounded-md bg-blue-600 text-xs font-bold tracking-wide">AC00000000000</span>
+              <span id="modal-ac-code" class="px-2.5 py-0.5 rounded bg-white border border-[#8DB2E3] text-black text-xs font-bold tracking-wide">AC00000000000</span>
               <span id="modal-status-badge" class="px-2.5 py-0.5 rounded-full text-xs font-bold">CARGADO</span>
             </div>
-            <h2 id="modal-title" class="text-base sm:text-lg font-bold mt-2 leading-snug">Unidad Ejecutora</h2>
-            <p id="modal-subtitle" class="text-xs text-slate-400 mt-0.5">Ejercicio • Periodo</p>
+            <h2 id="modal-title" class="text-base sm:text-lg font-bold text-black mt-2 leading-snug">Unidad Ejecutora</h2>
+            <p id="modal-subtitle" class="text-xs text-black/75 font-medium mt-0.5">Ejercicio • Periodo</p>
           </div>
-          <button id="btn-close-modal" type="button" class="p-2 rounded-xl bg-slate-800 text-slate-300 hover:text-white hover:bg-slate-700 transition cursor-pointer">
-            <i data-lucide="x" class="w-5 h-5"></i>
+          <button id="btn-close-modal" type="button" class="ext-btn p-2 rounded-lg transition cursor-pointer">
+            <i data-lucide="x" class="w-5 h-5 text-black"></i>
           </button>
         </div>
 
-        <div id="modal-body" class="flex-1 overflow-y-auto p-6 space-y-6"></div>
+        <div id="modal-body" class="flex-1 overflow-y-auto p-6 space-y-6 bg-[#F8FBFF]"></div>
 
-        <div class="px-6 py-4 bg-slate-50 border-t border-slate-200 flex items-center justify-between">
-          <button id="btn-filter-this-ue" type="button" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold bg-blue-50 text-blue-700 hover:bg-blue-100 border border-blue-200 transition cursor-pointer">
-            <i data-lucide="filter" class="w-4 h-4"></i>
+        <div class="px-6 py-3.5 bg-[#DFE8F6] border-t border-[#99BBE8] flex items-center justify-between">
+          <button id="btn-filter-this-ue" type="button" class="ext-btn-primary inline-flex items-center gap-2 px-4 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer">
+            <i data-lucide="filter" class="w-4 h-4 text-black"></i>
             <span>Filtrar tabla por esta Unidad</span>
           </button>
-          <button id="btn-close-modal-footer" type="button" class="px-4 py-2 rounded-xl text-xs font-semibold bg-navy-900 text-white hover:bg-slate-800 transition cursor-pointer">
+          <button id="btn-close-modal-footer" type="button" class="ext-btn px-4 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer">
             Cerrar Ficha
           </button>
         </div>
@@ -658,9 +684,9 @@
       const container = document.getElementById('toast-container');
       const toast = document.createElement('div');
       const colors = {
-        success: 'bg-emerald-900 text-emerald-50 border-emerald-700',
-        error: 'bg-rose-900 text-rose-50 border-rose-700',
-        info: 'bg-navy-900 text-white border-slate-700'
+        success: 'bg-[#DDECFE] text-black border-[#6D95E0]',
+        error: 'bg-rose-100 text-black border-rose-400',
+        info: 'bg-[#C3DAF9] text-black border-[#8DB2E3]'
       };
       const iconName = type === 'success' ? 'check-circle-2' : type === 'error' ? 'alert-circle' : 'info';
 
@@ -683,7 +709,7 @@
     function initDbSelectors() {
       const selEf = document.getElementById('db-ejercicio');
       selEf.innerHTML = CONFIG_BD.ejercicios.map(ef =>
-        `<option value="${ef}" class="text-slate-900">${ef}</option>`
+        `<option value="${ef}" class="text-black bg-white">${ef}</option>`
       ).join('');
       selEf.value = String(CONFIG_BD.ejercicioInicial);
 
@@ -694,9 +720,9 @@
       const selLapso = document.getElementById('db-lapso');
       const lapsos = CONFIG_BD.lapsosPorEjercicio[ejercicio] || [];
 
-      let optionsHtml = `<option value="0" class="text-slate-900">Todos los Periodos</option>`;
+      let optionsHtml = `<option value="0" class="text-black bg-white">Todos los Periodos</option>`;
       optionsHtml += lapsos.map(l =>
-        `<option value="${l.id}" class="text-slate-900">${escapeHtml(l.de_lapso)}</option>`
+        `<option value="${l.id}" class="text-black bg-white">${escapeHtml(l.de_lapso)}</option>`
       ).join('');
       selLapso.innerHTML = optionsHtml;
 
@@ -947,13 +973,13 @@
         const shortNames = laggingUEs.map(u => u.replace(/^\d+-/, ''));
         namesEl.textContent = `Pendientes: ${shortNames.join(', ')}`;
         namesEl.title = shortNames.join(' | ');
-        namesEl.classList.remove('text-slate-500');
-        namesEl.classList.add('text-rose-600', 'font-medium');
+        namesEl.classList.remove('text-black/75');
+        namesEl.classList.add('text-rose-700', 'font-semibold');
       } else {
         namesEl.textContent = '100% de las unidades filtradas sin rezagos';
         namesEl.title = '';
-        namesEl.classList.remove('text-rose-600', 'font-medium');
-        namesEl.classList.add('text-slate-500');
+        namesEl.classList.remove('text-rose-700', 'font-semibold');
+        namesEl.classList.add('text-black/75');
       }
     }
 
@@ -995,16 +1021,16 @@
       }
 
       container.innerHTML = alerts.map(a => `
-        <div data-filter-ue="${escapeHtml(a.ue)}" class="alert-ue-card group p-3.5 rounded-xl border border-rose-200/80 bg-rose-50/40 hover:bg-rose-50 hover:border-rose-300 transition cursor-pointer">
+        <div data-filter-ue="${escapeHtml(a.ue)}" class="alert-ue-card group p-3.5 rounded-xl border border-rose-200 bg-rose-50/50 hover:bg-[#DDECFE]/70 hover:border-[#8DB2E3] transition cursor-pointer">
           <div class="flex items-start justify-between gap-2">
-            <p class="text-xs font-bold text-slate-900 group-hover:text-rose-700 transition leading-snug">
+            <p class="text-xs font-bold text-black group-hover:text-black transition leading-snug">
               ${escapeHtml(a.ue)}
             </p>
             <span class="shrink-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-bold bg-rose-600 text-white">
               ${a.p2 + a.p3} act. pend.
             </span>
           </div>
-          <div class="mt-2 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-600">
+          <div class="mt-2 flex flex-wrap items-center justify-between gap-2 text-[11px] text-black/80">
             <span class="font-medium">${a.acCount} ${a.acCount === 1 ? 'Acción Centralizada' : 'Acciones Centralizadas'}</span>
             <div class="flex items-center gap-2">
               <span class="px-2 py-0.5 rounded bg-white border border-rose-200 text-rose-700 font-semibold">F2: ${a.p2} pend.</span>
@@ -1098,7 +1124,7 @@
           plugins: {
             legend: {
               position: 'top',
-              labels: { boxWidth: 12, font: { family: 'Inter', size: 11, weight: '600' } }
+              labels: { boxWidth: 12, color: '#000000', font: { family: 'Inter', size: 11, weight: '600' } }
             },
             tooltip: {
               callbacks: {
@@ -1109,13 +1135,13 @@
           scales: {
             x: {
               stacked: true,
-              grid: { color: '#F1F5F9' },
-              ticks: { font: { family: 'Inter', size: 11 }, precision: 0 }
+              grid: { color: '#DFE8F6' },
+              ticks: { color: '#000000', font: { family: 'Inter', size: 11 }, precision: 0 }
             },
             y: {
               stacked: true,
               grid: { display: false },
-              ticks: { font: { family: 'Inter', size: 11, weight: '500' }, color: '#334155' }
+              ticks: { font: { family: 'Inter', size: 11, weight: '600' }, color: '#000000' }
             }
           }
         }
@@ -1165,18 +1191,18 @@
           plugins: {
             legend: {
               position: 'top',
-              labels: { boxWidth: 12, font: { family: 'Inter', size: 11, weight: '600' } }
+              labels: { boxWidth: 12, color: '#000000', font: { family: 'Inter', size: 11, weight: '600' } }
             }
           },
           scales: {
             x: {
               grid: { display: false },
-              ticks: { font: { family: 'Inter', size: 12, weight: '600' }, color: '#1E293B' }
+              ticks: { font: { family: 'Inter', size: 12, weight: '600' }, color: '#000000' }
             },
             y: {
               beginAtZero: true,
-              grid: { color: '#F1F5F9' },
-              ticks: { font: { family: 'Inter', size: 11 }, precision: 0 }
+              grid: { color: '#DFE8F6' },
+              ticks: { color: '#000000', font: { family: 'Inter', size: 11 }, precision: 0 }
             }
           }
         }
@@ -1232,11 +1258,11 @@
             responsive: true,
             maintainAspectRatio: false,
             plugins: {
-              legend: { position: 'top', labels: { boxWidth: 12, font: { family: 'Inter', size: 11 } } }
+              legend: { position: 'top', labels: { boxWidth: 12, color: '#000000', font: { family: 'Inter', size: 11, weight: '600' } } }
             },
             scales: {
-              x: { grid: { display: false }, ticks: { font: { family: 'Inter', size: 12, weight: '600' } } },
-              y: { beginAtZero: true, grid: { color: '#F1F5F9' } }
+              x: { grid: { display: false }, ticks: { color: '#000000', font: { family: 'Inter', size: 12, weight: '600' } } },
+              y: { beginAtZero: true, grid: { color: '#DFE8F6' }, ticks: { color: '#000000' } }
             }
           }
         });
@@ -1275,7 +1301,7 @@
             plugins: {
               legend: {
                 position: 'right',
-                labels: { boxWidth: 10, font: { family: 'Inter', size: 10 } }
+                labels: { boxWidth: 10, color: '#000000', font: { family: 'Inter', size: 10, weight: '600' } }
               },
               tooltip: {
                 callbacks: {
@@ -1312,11 +1338,11 @@
       if (pageRecords.length === 0) {
         tbody.innerHTML = `
           <tr>
-            <td colspan="8" class="py-12 px-4 text-center text-slate-500">
+            <td colspan="8" class="py-12 px-4 text-center text-black/75">
               <div class="flex flex-col items-center justify-center">
-                <i data-lucide="search-x" class="w-8 h-8 text-slate-400 mb-2"></i>
-                <p class="font-semibold text-slate-700">No se encontraron Acciones Centralizadas</p>
-                <p class="text-xs mt-1">Intente ajustar los filtros o seleccione otro Ejercicio / Periodo.</p>
+                <i data-lucide="search-x" class="w-8 h-8 text-[#15428B] mb-2"></i>
+                <p class="font-bold text-black">No se encontraron Acciones Centralizadas</p>
+                <p class="text-xs mt-1 text-black/70">Intente ajustar los filtros o seleccione otro Ejercicio / Periodo.</p>
               </div>
             </td>
           </tr>
@@ -1338,42 +1364,42 @@
           { label: 'F5', val: r['Validación de Forma 5'] }
         ].map(fp => {
           const ok = fp.val === 'CARGADO';
-          return `<span title="${fp.label}: ${escapeHtml(fp.val)}" class="inline-flex items-center justify-center w-6 h-5 rounded text-[10px] font-bold ${ok ? 'bg-emerald-100 text-emerald-800 border border-emerald-200' : 'bg-slate-100 text-slate-500 border border-slate-200'}">${fp.label}</span>`;
+          return `<span title="${fp.label}: ${escapeHtml(fp.val)}" class="inline-flex items-center justify-center w-6 h-5 rounded text-[10px] font-bold ${ok ? 'bg-emerald-100 text-black border border-emerald-400' : 'bg-[#EDF4FD] text-black/65 border border-[#99BBE8]'}">${fp.label}</span>`;
         }).join('');
 
         return `
-          <tr data-record-idx="${startIdx + idx}" class="table-row-item hover:bg-blue-50/50 transition cursor-pointer group">
+          <tr data-record-idx="${startIdx + idx}" class="table-row-item hover:bg-[#DDECFE]/75 transition cursor-pointer group">
             <td class="py-3 px-4 max-w-[280px]">
-              <p class="font-semibold text-slate-900 group-hover:text-blue-700 transition line-clamp-2 text-xs leading-snug">
+              <p class="font-semibold text-black group-hover:text-[#15428B] transition line-clamp-2 text-xs leading-snug">
                 ${escapeHtml(r['Unidad Ejecutora'])}
               </p>
-              <p class="text-[11px] text-slate-400 mt-0.5 truncate">${escapeHtml(r['Ambito'])} • ${escapeHtml(r['Periodo'])}</p>
+              <p class="text-[11px] text-black/65 mt-0.5 truncate">${escapeHtml(r['Ambito'])} • ${escapeHtml(r['Periodo'])}</p>
             </td>
             <td class="py-3 px-3 whitespace-nowrap">
-              <span class="font-mono text-xs font-semibold text-slate-700 bg-slate-100 px-2 py-1 rounded-md border border-slate-200">
+              <span class="font-mono text-xs font-semibold text-black bg-[#EDF4FD] px-2 py-1 rounded-md border border-[#99BBE8]">
                 ${escapeHtml(r['Accion Centralizada'])}
               </span>
             </td>
             <td class="py-3 px-3 max-w-[210px]">
-              <p class="text-xs text-slate-700 line-clamp-2 leading-snug">${escapeHtml(r['Area Estrategica'])}</p>
+              <p class="text-xs text-black line-clamp-2 leading-snug">${escapeHtml(r['Area Estrategica'])}</p>
             </td>
             <td class="py-3 px-3 whitespace-nowrap">
-              <span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-semibold ${r['Tipo'] === 'ORGANOS' ? 'bg-indigo-50 text-indigo-700' : 'bg-sky-50 text-sky-700'}">
+              <span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-bold border ${r['Tipo'] === 'ORGANOS' ? 'bg-[#DDECFE] text-black border-[#99BBE8]' : 'bg-[#EDF4FD] text-black border-[#8DB2E3]'}">
                 ${escapeHtml(r['Tipo'])}
               </span>
-              <span class="block text-[11px] text-slate-500 mt-0.5">Sector ${escapeHtml(r['Sector'])}</span>
+              <span class="block text-[11px] text-black/70 mt-0.5">Sector ${escapeHtml(r['Sector'])}</span>
             </td>
             <td class="py-3 px-3 text-center whitespace-nowrap">
-              <div class="text-xs font-bold ${f2Pct === 100 ? 'text-emerald-700' : 'text-rose-600'}">
+              <div class="text-xs font-bold ${f2Pct === 100 ? 'text-emerald-700' : 'text-rose-700'}">
                 ${r['Actividades Cargadas de Forma 2']}/${r['Total Actividades Forma 2']}
               </div>
-              <div class="text-[10px] font-medium text-slate-500">${f2Pct}%</div>
+              <div class="text-[10px] font-semibold text-black/70">${f2Pct}%</div>
             </td>
             <td class="py-3 px-3 text-center whitespace-nowrap">
-              <div class="text-xs font-bold ${f3Pct === 100 ? 'text-emerald-700' : 'text-rose-600'}">
+              <div class="text-xs font-bold ${f3Pct === 100 ? 'text-emerald-700' : 'text-rose-700'}">
                 ${r['Actividades Cargadas de Forma 3']}/${r['Total Actividades Forma 3']}
               </div>
-              <div class="text-[10px] font-medium text-slate-500">${f3Pct}%</div>
+              <div class="text-[10px] font-semibold text-black/70">${f3Pct}%</div>
             </td>
             <td class="py-3 px-3 text-center whitespace-nowrap">
               <div class="inline-flex items-center gap-1">${formaPills}</div>
@@ -1408,7 +1434,7 @@
       document.getElementById('modal-ac-code').textContent = record['Accion Centralizada'];
       const statusBadge = document.getElementById('modal-status-badge');
       statusBadge.textContent = record['Estatus de Carga(Formas 2 y 3)'];
-      statusBadge.className = `px-2.5 py-0.5 rounded-full text-xs font-bold ${isCargado ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/40' : 'bg-rose-500/20 text-rose-300 border border-rose-400/40'}`;
+      statusBadge.className = `px-2.5 py-0.5 rounded-full text-xs font-bold ${isCargado ? 'bg-emerald-100 text-black border border-emerald-400' : 'bg-rose-100 text-black border border-rose-400'}`;
 
       document.getElementById('modal-title').textContent = record['Unidad Ejecutora'];
       document.getElementById('modal-subtitle').textContent = `Ejercicio ${record['Ejercicio']} • ${record['Periodo']} • Porcentaje Matriz: ${record['Porcentaje de Carga Matriz(Formas 2 y 3)']}%`;
@@ -1417,8 +1443,8 @@
         const st = record[`Validación de Forma ${num}`];
         const ok = st === 'CARGADO';
         return `
-          <div class="p-3 rounded-xl border ${ok ? 'bg-emerald-50/70 border-emerald-200' : 'bg-amber-50/70 border-amber-200'} text-center">
-            <p class="text-[11px] font-bold text-slate-600">Forma ${num}</p>
+          <div class="p-3 rounded-xl border ${ok ? 'bg-emerald-50/70 border-emerald-300' : 'bg-amber-50/70 border-amber-300'} text-center">
+            <p class="text-[11px] font-bold text-black">Forma ${num}</p>
             <span class="mt-1 inline-block px-2 py-0.5 rounded-md text-[11px] font-extrabold ${ok ? 'bg-emerald-600 text-white' : 'bg-amber-500 text-white'}">
               ${escapeHtml(st)}
             </span>
@@ -1427,51 +1453,51 @@
       }).join('');
 
       const allFieldsList = COLUMNAS_MATRIZ.map(col => `
-        <div class="flex items-start justify-between gap-4 py-2 border-b border-slate-100 text-xs">
-          <span class="font-medium text-slate-500">${escapeHtml(col)}</span>
-          <span class="font-semibold text-slate-900 text-right">${record[col] !== undefined && record[col] !== null && record[col] !== '' ? escapeHtml(record[col]) : '—'}</span>
+        <div class="flex items-start justify-between gap-4 py-2 border-b border-[#DFE8F6] text-xs">
+          <span class="font-medium text-black/75">${escapeHtml(col)}</span>
+          <span class="font-bold text-black text-right">${record[col] !== undefined && record[col] !== null && record[col] !== '' ? escapeHtml(record[col]) : '—'}</span>
         </div>
       `).join('');
 
       document.getElementById('modal-body').innerHTML = `
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
+          <div class="p-4 rounded-xl bg-[#EDF4FD] border border-[#99BBE8]">
             <div class="flex items-center justify-between">
-              <span class="text-xs font-bold uppercase text-slate-500">Forma 2 (Actividades)</span>
-              <span class="text-sm font-extrabold ${record['Porcentaje de Carga de Forma 2'] === 100 ? 'text-emerald-600' : 'text-rose-600'}">${record['Porcentaje de Carga de Forma 2']}%</span>
+              <span class="text-xs font-bold uppercase text-black">Forma 2 (Actividades)</span>
+              <span class="text-sm font-extrabold ${record['Porcentaje de Carga de Forma 2'] === 100 ? 'text-emerald-700' : 'text-rose-700'}">${record['Porcentaje de Carga de Forma 2']}%</span>
             </div>
             <div class="mt-2 grid grid-cols-3 gap-2 text-center">
-              <div class="bg-white p-2 rounded-lg border border-slate-200">
-                <span class="block text-[10px] text-slate-400">Total</span>
-                <span class="text-sm font-bold text-slate-800">${record['Total Actividades Forma 2']}</span>
+              <div class="bg-white p-2 rounded-lg border border-[#99BBE8]">
+                <span class="block text-[10px] font-semibold text-black/70">Total</span>
+                <span class="text-sm font-bold text-black">${record['Total Actividades Forma 2']}</span>
               </div>
-              <div class="bg-white p-2 rounded-lg border border-slate-200">
-                <span class="block text-[10px] text-emerald-600">Cargadas</span>
+              <div class="bg-white p-2 rounded-lg border border-[#99BBE8]">
+                <span class="block text-[10px] font-semibold text-emerald-700">Cargadas</span>
                 <span class="text-sm font-bold text-emerald-700">${record['Actividades Cargadas de Forma 2']}</span>
               </div>
-              <div class="bg-white p-2 rounded-lg border border-slate-200">
-                <span class="block text-[10px] text-rose-600">Por Cargar</span>
+              <div class="bg-white p-2 rounded-lg border border-[#99BBE8]">
+                <span class="block text-[10px] font-semibold text-rose-700">Por Cargar</span>
                 <span class="text-sm font-bold text-rose-700">${record['Actividades x Cargar de Forma 2']}</span>
               </div>
             </div>
           </div>
 
-          <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
+          <div class="p-4 rounded-xl bg-[#EDF4FD] border border-[#99BBE8]">
             <div class="flex items-center justify-between">
-              <span class="text-xs font-bold uppercase text-slate-500">Forma 3 (Actividades)</span>
-              <span class="text-sm font-extrabold ${record['Porcentaje de Carga de Forma 3'] === 100 ? 'text-emerald-600' : 'text-rose-600'}">${record['Porcentaje de Carga de Forma 3']}%</span>
+              <span class="text-xs font-bold uppercase text-black">Forma 3 (Actividades)</span>
+              <span class="text-sm font-extrabold ${record['Porcentaje de Carga de Forma 3'] === 100 ? 'text-emerald-700' : 'text-rose-700'}">${record['Porcentaje de Carga de Forma 3']}%</span>
             </div>
             <div class="mt-2 grid grid-cols-3 gap-2 text-center">
-              <div class="bg-white p-2 rounded-lg border border-slate-200">
-                <span class="block text-[10px] text-slate-400">Total</span>
-                <span class="text-sm font-bold text-slate-800">${record['Total Actividades Forma 3']}</span>
+              <div class="bg-white p-2 rounded-lg border border-[#99BBE8]">
+                <span class="block text-[10px] font-semibold text-black/70">Total</span>
+                <span class="text-sm font-bold text-black">${record['Total Actividades Forma 3']}</span>
               </div>
-              <div class="bg-white p-2 rounded-lg border border-slate-200">
-                <span class="block text-[10px] text-emerald-600">Cargadas</span>
+              <div class="bg-white p-2 rounded-lg border border-[#99BBE8]">
+                <span class="block text-[10px] font-semibold text-emerald-700">Cargadas</span>
                 <span class="text-sm font-bold text-emerald-700">${record['Actividades Cargadas de Forma 3']}</span>
               </div>
-              <div class="bg-white p-2 rounded-lg border border-slate-200">
-                <span class="block text-[10px] text-rose-600">Por Cargar</span>
+              <div class="bg-white p-2 rounded-lg border border-[#99BBE8]">
+                <span class="block text-[10px] font-semibold text-rose-700">Por Cargar</span>
                 <span class="text-sm font-bold text-rose-700">${record['Actividades x Cargar de Forma 3']}</span>
               </div>
             </div>
@@ -1479,15 +1505,15 @@
         </div>
 
         <div>
-          <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2.5">Estatus de Validación por Forma (1 a 5)</h4>
+          <h4 class="text-xs font-bold uppercase tracking-wider text-black mb-2.5">Estatus de Validación por Forma (1 a 5)</h4>
           <div class="grid grid-cols-5 gap-2">
             ${formasStatus}
           </div>
         </div>
 
         <div>
-          <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Ficha Completa de Matriz (23 Campos)</h4>
-          <div class="bg-white rounded-2xl border border-slate-200 px-4 py-1">
+          <h4 class="text-xs font-bold uppercase tracking-wider text-black mb-2">Ficha Completa de Matriz (23 Campos)</h4>
+          <div class="bg-white rounded-xl border border-[#99BBE8] px-4 py-1">
             ${allFieldsList}
           </div>
         </div>
@@ -1519,66 +1545,6 @@
 
       document.getElementById('badge-periodo').textContent = `Ejercicio ${ejercicio} • ${periodo}`;
       document.getElementById('dataset-stats-text').textContent = `${totalAC} Acciones Centralizadas / ${totalUE} Unidades Ejecutoras (${sourceLabel})`;
-    }
-
-    function handleExcelUpload(event) {
-      const file = event.target.files[0];
-      if (!file) return;
-
-      const reader = new FileReader();
-      reader.onload = function (e) {
-        try {
-          const data = new Uint8Array(e.target.result);
-          const workbook = XLSX.read(data, { type: 'array' });
-
-          const targetSheetName = workbook.SheetNames.find(n => n.toUpperCase().includes('REPORTE_CONSOLIDADO')) || workbook.SheetNames[0];
-          const worksheet = workbook.Sheets[targetSheetName];
-          const jsonMatrix = XLSX.utils.sheet_to_json(worksheet, { header: 1, defval: '' });
-
-          let headerRowIdx = jsonMatrix.findIndex(row =>
-            row.some(cell => String(cell).toLowerCase().includes('unidad ejecutora'))
-          );
-          if (headerRowIdx === -1) headerRowIdx = 0;
-
-          const headers = jsonMatrix[headerRowIdx].map(h => String(h).trim());
-          const dataRows = jsonMatrix.slice(headerRowIdx + 1);
-
-          const expectedCols = COLUMNAS_MATRIZ;
-          const colIndexMap = expectedCols.map(exp => {
-            const exact = headers.findIndex(h => h.toLowerCase() === exp.toLowerCase());
-            if (exact !== -1) return exact;
-            const normExp = exp.toLowerCase().replace(/[^a-z0-9]/g, '');
-            return headers.findIndex(h => h.toLowerCase().replace(/[^a-z0-9]/g, '') === normExp);
-          });
-
-          const normalizedRows = dataRows
-            .filter(r => r && r.length > 5 && String(r[colIndexMap[2] !== -1 ? colIndexMap[2] : 2] || '').trim() !== '')
-            .map(r => expectedCols.map((_, idx) => {
-              const mappedIdx = colIndexMap[idx] !== -1 ? colIndexMap[idx] : idx;
-              return r[mappedIdx];
-            }));
-
-          if (normalizedRows.length === 0) {
-            showToast('El archivo no contiene filas válidas con la estructura esperada.', 'error');
-            return;
-          }
-
-          state.records = parseRowsToRecords(expectedCols, normalizedRows);
-          state.ejercicioActual = state.records[0]['Ejercicio'];
-          state.periodoActual = state.records[0]['Periodo'];
-          resetAllFilters(false);
-          populateFilterOptions();
-          updateDatasetHeaderInfo(file.name);
-          applyFiltersAndRender();
-          showToast(`Archivo "${file.name}" cargado exitosamente (${state.records.length} registros).`, 'success');
-        } catch (err) {
-          console.error(err);
-          showToast('Error al procesar el archivo Excel/CSV. Verifique el formato.', 'error');
-        } finally {
-          event.target.value = '';
-        }
-      };
-      reader.readAsArrayBuffer(file);
     }
 
     function exportFilteredCSV() {
@@ -1657,17 +1623,11 @@
       document.querySelectorAll('.status-pill').forEach(btn => {
         const st = btn.getAttribute('data-status-pill');
         if (st === activeStatus) {
-          btn.classList.remove('bg-emerald-50', 'text-emerald-700', 'bg-amber-50', 'text-amber-800', 'border-emerald-200', 'border-amber-200', 'bg-slate-100', 'text-slate-700');
-          btn.classList.add('bg-navy-900', 'text-white', 'shadow-sm');
+          btn.classList.remove('bg-white', 'border-[#99BBE8]', 'hover:bg-[#DDECFE]', 'font-semibold');
+          btn.classList.add('bg-[#99BBE8]', 'text-black', 'border-[#6D95E0]', 'font-bold', 'shadow-xs');
         } else {
-          btn.classList.remove('bg-navy-900', 'text-white', 'shadow-sm');
-          if (st === 'CARGADO') {
-            btn.classList.add('bg-emerald-50', 'text-emerald-700', 'border', 'border-emerald-200');
-          } else if (st === 'PENDIENTE') {
-            btn.classList.add('bg-amber-50', 'text-amber-800', 'border', 'border-amber-200');
-          } else {
-            btn.classList.add('bg-slate-100', 'text-slate-700');
-          }
+          btn.classList.remove('bg-[#99BBE8]', 'border-[#6D95E0]', 'font-bold', 'shadow-xs');
+          btn.classList.add('bg-white', 'text-black', 'border', 'border-[#99BBE8]', 'hover:bg-[#DDECFE]', 'font-semibold');
         }
       });
     }
@@ -1688,11 +1648,6 @@
       document.getElementById('btn-consultar-bd').addEventListener('click', () => {
         cargarDatosDesdeBD(true);
       });
-
-      // Subir Excel opcional
-      const fileInput = document.getElementById('excel-file-input');
-      document.getElementById('btn-upload-excel').addEventListener('click', () => fileInput.click());
-      fileInput.addEventListener('change', handleExcelUpload);
 
       // Exportar CSV y Limpiar Filtros
       document.getElementById('btn-export-csv').addEventListener('click', exportFilteredCSV);
@@ -1792,14 +1747,14 @@
       const btnAmbito = document.getElementById('toggle-dist-ambito');
       btnTipo.addEventListener('click', () => {
         state.distChartMode = 'tipo';
-        btnTipo.className = 'px-2.5 py-1 rounded-lg text-xs font-semibold bg-white text-navy-900 shadow-sm transition cursor-pointer';
-        btnAmbito.className = 'px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:text-navy-900 transition cursor-pointer';
+        btnTipo.className = 'px-2.5 py-1 rounded-md text-xs font-bold bg-[#C3DAF9] text-black shadow-xs transition cursor-pointer';
+        btnAmbito.className = 'px-2.5 py-1 rounded-md text-xs font-semibold text-black/75 hover:bg-[#EDF4FD] transition cursor-pointer';
         renderDistChart(state.filteredRecords);
       });
       btnAmbito.addEventListener('click', () => {
         state.distChartMode = 'ambito';
-        btnAmbito.className = 'px-2.5 py-1 rounded-lg text-xs font-semibold bg-white text-navy-900 shadow-sm transition cursor-pointer';
-        btnTipo.className = 'px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:text-navy-900 transition cursor-pointer';
+        btnAmbito.className = 'px-2.5 py-1 rounded-md text-xs font-bold bg-[#C3DAF9] text-black shadow-xs transition cursor-pointer';
+        btnTipo.className = 'px-2.5 py-1 rounded-md text-xs font-semibold text-black/75 hover:bg-[#EDF4FD] transition cursor-pointer';
         renderDistChart(state.filteredRecords);
       });
 
