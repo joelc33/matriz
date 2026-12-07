@@ -59,7 +59,7 @@ foreach ( $mapa->reportes as $rpt ) {
 				}
 			},
 			bbar: [{
-				text: 'Recargar Mapa ACs prueba',
+				text: 'Recargar Mapa ACs',
 				handler: function() {
 					Ext.Ajax.request({
 						method: 'POST',
