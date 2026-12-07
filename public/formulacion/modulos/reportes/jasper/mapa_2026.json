@@ -140,6 +140,19 @@
         }],
 	"x": 1
     }, {
+        "t": "Exportación Actividades Acciones Centralizadas",
+        "n": "exportacion_act_ac",
+        "d": {
+            "id_ejercicio": 2026
+        },
+        "p": [{
+            "c": "resto",
+            "l": {
+                "id_ejercicio": ["/^\\d{4}$/"]
+            }
+        }],
+	"x": 1
+    }, {
         "t": "Exportación ICP Proyectos",
         "n": "exportacion_icp_pr",
         "d": {
