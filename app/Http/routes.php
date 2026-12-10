@@ -256,6 +256,23 @@ Route::group(['namespace' => 'Ac'], function () {
         Route::post('desagregado/lista', 'acaedesagregadoController@lista');
         Route::post('desagregado/storeLista', 'acaedesagregadoController@storeLista');
     });
+    //*Modulo de Partidas Desagregadas (Acciones Centralizadas)*/
+    Route::group(['prefix' => 'ac/partida/desagregado'], function () {
+        Route::get('lista', 'acaedesagregadoController@lista');
+        Route::post('storeLista', 'acaedesagregadoController@storeListaGeneral');
+        Route::get('nuevo', 'acaedesagregadoController@nuevo');
+        Route::get('editar/{id}', 'acaedesagregadoController@editar');
+        Route::post('guardar', 'acaedesagregadoController@guardar');
+        Route::post('guardar/{id}', 'acaedesagregadoController@guardar');
+        Route::post('eliminar', 'acaedesagregadoController@eliminar');
+        Route::get('cargar', 'acaedesagregadoController@cargaMasiva');
+        Route::post('procesar', 'acaedesagregadoController@procesarCargaMasiva');
+        Route::get('plantilla', 'acaedesagregadoController@plantillaExcel');
+        Route::get('combo/ac', 'acaedesagregadoController@comboAc');
+        Route::get('combo/ae', 'acaedesagregadoController@comboAe');
+        Route::get('combo/aplicacion', 'acaedesagregadoController@comboAplicacion');
+        Route::post('buscar/partida', 'acaedesagregadoController@buscarPartida');
+    });
 });
 //*Modulos de Mantenimiento*/
 Route::group(['namespace' => 'Mantenimiento'], function () {
