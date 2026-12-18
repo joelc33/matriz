@@ -116,7 +116,7 @@ items: [{
         /*create instance immediately*/
         new Ext.BoxComponent({
           region: 'north',
-          height: 60, /*give north and south regions a height*/
+          height: 86, /*give north and south regions a height*/
           contentEl:'header'
 		    }),{
           region: 'south',
@@ -128,7 +128,7 @@ items: [{
             this.reloj,'-',
             this.btnCambiarEjercicio,'-',
             this.btnSalir,'-','->',
-            {xtype: 'tbtext', text: '<span style="color:black;"><b>SISTEMA POA-PRESUPUESTO DE LA GOBERNACION DEL ESTADO ZULIA.</b></span>'}
+            {xtype: 'tbtext', text: '<span style="color:black;"><b>SISTEMA DE SEGUIMIENTO POA-PRESUPUESTO DE LA GOBERNACION DEL ESTADO ZULIA.</b></span>'}
           ]
         },{
           region: 'west',

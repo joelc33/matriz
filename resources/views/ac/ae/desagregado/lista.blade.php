@@ -7,7 +7,7 @@ function acDesagregadoEstado(val){
 	}else if(val === false || val === 'f' || val === 0 || val === '0'){
 		return '<span style="color:red;font-weight:bold;">Inactivo</span>';
 	}
-	return val;
+	return val; 
 }
 
 acDesagregadoLista.main = {

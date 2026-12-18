@@ -39,6 +39,9 @@ class RouteServiceProvider extends ServiceProvider
     {
         $router->group(['namespace' => $this->namespace], function ($router) {
             require app_path('Http/routes.php');
+            if (file_exists(app_path('Http/routes_documentos.php'))) {
+                require app_path('Http/routes_documentos.php');
+            }
         });
     }
 }

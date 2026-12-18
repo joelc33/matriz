@@ -18,6 +18,7 @@ use DB;
 use Input;
 use Crypt;
 use Mail;
+use Hash;
 //*******************************//
 use Illuminate\Http\Request;
 use Illuminate\Contracts\Auth\Guard;
@@ -43,6 +44,90 @@ class autenticarController extends Controller
         $this->middleware('guest', ['except' => 'salir']);
     }
     /**
+     * Obtiene el aviso publicado por el administrador para la pantalla de inicio de sesión.
+     * Si no existe archivo o el mensaje está vacío / inactivo, devuelve activo = false
+     * para ocultar la tarjeta y centrar el formulario de login.
+     *
+     * @return array
+     */
+    private function obtenerAvisoLogin()
+    {
+        $vacio = array(
+            'titulo'      => '',
+            'mensaje'     => '',
+            'firma'       => '— Administrador de Control de Gestión',
+            'activo'      => false,
+            'actualizado' => ''
+        );
+
+        $ruta = storage_path('app/login_aviso.json');
+        if (is_file($ruta)) {
+            $raw = @file_get_contents($ruta);
+            $decoded = json_decode($raw, true);
+            if (is_array($decoded)) {
+                $aviso = array_merge($vacio, $decoded);
+                $aviso['activo'] = !empty($aviso['activo']) && trim((string) $aviso['mensaje']) !== '';
+                return $aviso;
+            }
+        }
+
+        return $vacio;
+    }
+
+    /**
+     * Lista los documentos activos del login agrupados por categoría (MANUAL, INSTRUCTIVO, NORMATIVA)
+     * desde mantenimiento.tab_documento_login, validando que el archivo físico exista en disco.
+     *
+     * @return array
+     */
+    private function obtenerDocumentosLogin()
+    {
+        $grupos = array(
+            'MANUAL'      => array(),
+            'INSTRUCTIVO' => array(),
+            'NORMATIVA'   => array()
+        );
+
+        $carpetas = array(
+            'MANUAL'      => 'manuales',
+            'INSTRUCTIVO' => 'instructivos',
+            'NORMATIVA'   => 'normativas'
+        );
+
+        try {
+            $rows = DB::table('mantenimiento.tab_documento_login')
+                ->select('id', 'de_categoria', 'de_titulo', 'de_descripcion', 'nb_archivo', 'nb_archivo_original')
+                ->where('in_activo', '=', true)
+                ->orderBy('nu_orden', 'ASC')
+                ->orderBy('id', 'DESC')
+                ->get();
+
+            foreach ($rows as $row) {
+                $cat = strtoupper(trim((string) $row->de_categoria));
+                if (!isset($grupos[$cat])) {
+                    continue;
+                }
+                $ruta = public_path('documentos/' . $carpetas[$cat] . '/' . $row->nb_archivo);
+                if (!is_file($ruta)) {
+                    continue;
+                }
+                $ext = strtoupper((string) pathinfo($row->nb_archivo_original, PATHINFO_EXTENSION));
+                $grupos[$cat][] = array(
+                    'id'          => (int) $row->id,
+                    'nombre'      => trim((string) $row->de_titulo),
+                    'descripcion' => trim((string) $row->de_descripcion),
+                    'ext'         => ($ext !== '') ? $ext : 'DOC',
+                    'url'         => URL::to('documentos/login/descargar/' . $row->id)
+                );
+            }
+        } catch (\Exception $e) {
+            // Si la tabla no existe o falla la BD, devolver listas vacías sin romper el login
+        }
+
+        return $grupos;
+    }
+
+    /**
      * Display a listing of the resource.
      *
      * @return \Illuminate\Http\Response
@@ -54,8 +139,155 @@ class autenticarController extends Controller
             // Si tenemos sesión activa mostrará la página de inicio
             return Redirect::to('/');
         }
+
+        $bdActiva = false;
+        $ejercicios = array();
+        $lapsosPorEjercicio = array();
+
+        try {
+            DB::connection()->getPdo();
+            $bdActiva = true;
+
+            $ejRows = DB::table('mantenimiento.tab_ejercicio_fiscal')
+                ->select('id', 'in_activo')
+                ->where('in_activo', '=', true)
+                ->orderBy('id', 'DESC')
+                ->get();
+
+            foreach ($ejRows as $ej) {
+                $ejercicios[] = (int) $ej->id;
+            }
+
+            $lapRows = DB::table('mantenimiento.tab_lapso')
+                ->select('id', 'id_tab_ejercicio_fiscal', 'de_lapso', 'fe_inicio', 'fe_fin')
+                ->where('in_activo', '=', true)
+                ->orderBy('id_tab_ejercicio_fiscal', 'DESC')
+                ->orderBy('id', 'ASC')
+                ->get();
+
+            foreach ($lapRows as $lap) {
+                $efKey = (string) ((int) $lap->id_tab_ejercicio_fiscal);
+                if (!isset($lapsosPorEjercicio[$efKey])) {
+                    $lapsosPorEjercicio[$efKey] = array();
+                }
+                $nombreLapso = trim((string) $lap->de_lapso);
+                if ($nombreLapso === '') {
+                    $nombreLapso = 'Lapso #' . $lap->id;
+                }
+                $lapsosPorEjercicio[$efKey][] = array(
+                    'id'        => (int) $lap->id,
+                    'de_lapso'  => $nombreLapso,
+                    'fe_inicio' => $lap->fe_inicio,
+                    'fe_fin'    => $lap->fe_fin
+                );
+            }
+        } catch (\Exception $e) {
+            $bdActiva = false;
+        }
+
+        if (empty($ejercicios)) {
+            $ejercicios = array((int) date('Y'));
+        }
+
+        $ejercicioActual = $ejercicios[0];
+        $lapsosActuales = isset($lapsosPorEjercicio[(string) $ejercicioActual])
+            ? $lapsosPorEjercicio[(string) $ejercicioActual]
+            : array();
+        $periodoActual = !empty($lapsosActuales)
+            ? $lapsosActuales[count($lapsosActuales) - 1]['de_lapso']
+            : 'Sin periodo activo';
+
+        $aviso        = $this->obtenerAvisoLogin();
+        $docsLogin    = $this->obtenerDocumentosLogin();
+        $manuales     = $docsLogin['MANUAL'];
+        $instructivos = $docsLogin['INSTRUCTIVO'];
+        $normativas   = $docsLogin['NORMATIVA'];
+
         // Si no hay sesión activa mostramos el formulario
-        return View::make('autenticar.login.form');
+        return View::make('autenticar.login.form')
+            ->with('bdActiva', $bdActiva)
+            ->with('ejercicios', $ejercicios)
+            ->with('ejercicioActual', $ejercicioActual)
+            ->with('lapsosPorEjercicio', $lapsosPorEjercicio)
+            ->with('periodoActual', $periodoActual)
+            ->with('aviso', $aviso)
+            ->with('manuales', $manuales)
+            ->with('instructivos', $instructivos)
+            ->with('normativas', $normativas);
+    }
+
+    /**
+     * Actualiza y publica el aviso del administrador visible en el login,
+     * previa verificación de credenciales de un usuario con rol Administrador (id_tab_rol = 1).
+     *
+     * @return Response
+     */
+    public function guardarAviso()
+    {
+        $adminUsuario  = trim((string) Input::get('admin_usuario', ''));
+        $adminPassword = (string) Input::get('admin_password', '');
+        $titulo        = trim((string) Input::get('titulo', ''));
+        $mensaje       = trim((string) Input::get('mensaje', ''));
+        $firma         = trim((string) Input::get('firma', '— Administrador de Control de Gestión'));
+        $activo        = Input::get('activo', '1');
+        $activoBool    = ($activo === '1' || $activo === 1 || $activo === true || $activo === 'true' || $activo === 'on');
+
+        if ($adminUsuario === '' || $adminPassword === '') {
+            return Response::json(array(
+                'success' => false,
+                'msg'     => 'Debe ingresar el usuario y contraseña de un Administrador para publicar el aviso.'
+            ), 200);
+        }
+
+        if ($titulo === '' || $mensaje === '') {
+            return Response::json(array(
+                'success' => false,
+                'msg'     => 'El título y el mensaje del comunicado son obligatorios.'
+            ), 200);
+        }
+
+        $admin = DB::table('autenticacion.tab_usuarios as u')
+            ->join('autenticacion.tab_usuario_rol as ur', 'ur.id_tab_usuarios', '=', 'u.id')
+            ->select('u.id', 'u.da_login', 'u.da_password', 'ur.id_tab_rol')
+            ->where('u.da_login', '=', $adminUsuario)
+            ->where('u.in_estatus', '=', true)
+            ->where('ur.id_tab_rol', '=', 1)
+            ->first();
+
+        if (!$admin || !Hash::check($adminPassword, $admin->da_password)) {
+            return Response::json(array(
+                'success' => false,
+                'msg'     => 'Credenciales de administrador inválidas o el usuario no posee rol Administrador.'
+            ), 200);
+        }
+
+        $aviso = array(
+            'titulo'       => $titulo,
+            'mensaje'      => $mensaje,
+            'firma'        => ($firma !== '') ? $firma : '— Administrador de Control de Gestión',
+            'activo'       => $activoBool,
+            'actualizado'  => date('d/m/Y, h:i A'),
+            'manual_texto' => 'Manual POA ' . date('Y')
+        );
+
+        $dir = storage_path('app');
+        if (!is_dir($dir)) {
+            @mkdir($dir, 0775, true);
+        }
+
+        $ok = @file_put_contents($dir . '/login_aviso.json', json_encode($aviso, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
+        if ($ok === false) {
+            return Response::json(array(
+                'success' => false,
+                'msg'     => 'No se pudo guardar el comunicado en el servidor.'
+            ), 200);
+        }
+
+        return Response::json(array(
+            'success' => true,
+            'msg'     => 'Aviso del Administrador actualizado correctamente.',
+            'aviso'   => $aviso
+        ), 200);
     }
 
     /**
@@ -177,6 +409,9 @@ class autenticarController extends Controller
 
     public function recuperar()
     {
+        if (Input::get('accion') === 'guardar_aviso') {
+            return $this->guardarAviso();
+        }
 
         $mensajes = array(
             'usuario.exists'=>'El usuario que has introducido no coinciden con nuestros registros. Intente de nuevo!.',

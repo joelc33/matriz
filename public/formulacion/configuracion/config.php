@@ -4,7 +4,7 @@ Dotenv::load(__DIR__.'/../../../');
 
 define( 'USUARIO', 'postgres' );
 define( 'CLAVE', '1234' );
-define( 'BASEDEDATOS', 'formulacion' );
+define( 'BASEDEDATOS', 'poasaif' );
 define( 'SERVIDOR', 'localhost' );
 define( 'PUERTO', 5432 );
 define( 'GESTOR_DATABASE', 'postgres' );
